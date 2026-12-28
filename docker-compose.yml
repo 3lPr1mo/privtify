@@ -10,19 +10,17 @@ services:
     volumes:
       - pgdata:/var/lib/postgresql/data
 
-  minio:
-    image: minio/minio
-    command: server /data --console-address ":9001"
-    environment:
-      MINIO_ROOT_USER: minioadmin
-      MINIO_ROOT_PASSWORD: minioadmin
+  aws-emulator:
+    build: ./emulator
+    command: ["-p", "9297"]
     ports:
-      - "9000:9000"   # API S3
-      - "9001:9001"   # consola web
+      - "127.0.0.1:9297:9297"
     volumes:
-      - miniodata:/data
+      # Comparte con Windows los certificados y credenciales que genera el emulador
+      - ${USERPROFILE}/.aws/emulator:/home/emulator/.aws/emulator
+    mem_limit: 2g
+    memswap_limit: 2g
 
 volumes:
   pgdata:
-  miniodata:
   
